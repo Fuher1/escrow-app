@@ -1,4 +1,3 @@
-import { authorizedMetricsRequest } from './ops/metrics.js';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
@@ -50,7 +49,7 @@ export async function buildServer(cfg: Config, store: DeliveryStore, api?: ApiDe
   // Avoid returning partial or stale series when the DB, Redis or RPC is unavailable.
   app.get('/metrics', { config: { rateLimit: false } }, async (req, reply) => {
     if (!cfg.METRICS_TOKEN) return reply.code(503).send('metrics not configured');
-    if (!authorizedMetricsRequest(cfg.METRICS_TOKEN, req.headers.authorization)) {
+    if (!validMetricsToken(cfg.METRICS_TOKEN, req.headers.authorization)) {
       return reply.header('www-authenticate', 'Bearer realm="metrics"').code(401).send('unauthorized');
     }
     if (!metrics) return reply.code(503).send('metrics collector not configured');
@@ -62,10 +61,6 @@ export async function buildServer(cfg: Config, store: DeliveryStore, api?: ApiDe
     }
   });
   app.get('/openapi.json', async () => openApiDocument);
-  if (cfg.METRICS_TOKEN && metrics) app.get('/metrics', async (req, reply) => {
-    if (!validMetricsToken(cfg.METRICS_TOKEN!, req.headers.authorization)) return reply.code(401).send({ error: 'unauthorized' });
-    return reply.type('text/plain; version=0.0.4; charset=utf-8').send(await metrics());
-  });
   if (api) registerApi(app, api);
 
   app.post('/github/webhooks', async (req, reply) => {

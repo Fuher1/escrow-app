@@ -7,7 +7,8 @@ describe('collectAlerts (#156)', () => {
     const db = {
       payout: {
         count: vi.fn(async () => 2),
-        findMany: vi.fn(async () => [{ status: 'PENDING_WALLET', bounty: { id: 42n, deadline: now } }]),
+        findMany: vi.fn(async ({ where }: { where: { status: unknown } }) =>
+          where.status === 'SUBMITTED' ? [] : [{ status: 'PENDING_WALLET', bounty: { id: 42n, deadline: now } }]),
       },
       indexerCursor: {
         findUnique: vi.fn(async () => ({ id: 'bounty_escrow', ledger: 1000 })),
