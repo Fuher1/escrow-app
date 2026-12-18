@@ -14,7 +14,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
   const safeSort = VALID_SORT.has(sp.sort ?? '') ? sp.sort : undefined;
   const safeStatus = VALID_STATUS.has(sp.status ?? '') ? sp.status : undefined;
   const [config, filters] = await Promise.all([
-    apiGet<Config>('/config'), apiGet<Filters>('/filters'),
+    apiGet<Config>('/config', 'public'), apiGet<Filters>('/filters', 'public'),
   ]);
   const configuredTokens = config?.tokens ?? [];
   // Legacy deployment values remain a fallback while API configuration rolls out.
